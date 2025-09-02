@@ -205,27 +205,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/csv/export", async (req, res) => {
     try {
       const { records } = req.body;
+      console.log("Export request received. Records count:", records?.length);
+      console.log("First record sample:", records?.[0]);
       
       if (!Array.isArray(records) || records.length === 0) {
+        console.log("No records to export");
         return res.status(400).json({ message: "No records to export" });
       }
 
       // Create a new workbook
       const workbook = XLSX.utils.book_new();
       
-      // Prepare data for Excel export
+      // Prepare data for Excel export with Arabic headers
       const excelData = records.map((record: any) => ({
-        Name: record.name,
-        Email: record.email,
-        'Time Spent': record.timeSpent,
-        'Phone Number': record.phoneNumber
+        'الاسم': record.name || '',
+        'البريد الإلكتروني': record.email || '',
+        'الوقت المستغرق': record.timeSpent || 0,
+        'رقم الهاتف': record.phoneNumber || ''
       }));
+
+      console.log("Excel data prepared:", excelData.length, "rows");
+      console.log("Sample Excel row:", excelData[0]);
 
       // Create worksheet
       const worksheet = XLSX.utils.json_to_sheet(excelData);
       
       // Add worksheet to workbook
-      XLSX.utils.book_append_sheet(workbook, worksheet, "CSV Data");
+      XLSX.utils.book_append_sheet(workbook, worksheet, "بيانات CSV");
 
       // Generate Excel file buffer
       const excelBuffer = XLSX.write(workbook, { 
@@ -233,9 +239,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type: 'buffer' 
       });
 
+      console.log("Excel buffer generated, size:", excelBuffer.length);
+
       // Set response headers for file download
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="csv_export.xlsx"');
+      res.setHeader('Content-Disposition', 'attachment; filename="تصدير_البيانات.xlsx"');
       
       res.send(excelBuffer);
     } catch (error) {
