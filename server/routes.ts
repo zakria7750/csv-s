@@ -205,11 +205,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/csv/export", async (req, res) => {
     try {
       const { records } = req.body;
-      console.log("Export request received. Records count:", records?.length);
-      console.log("First record sample:", records?.[0]);
       
       if (!Array.isArray(records) || records.length === 0) {
-        console.log("No records to export");
         return res.status(400).json({ message: "No records to export" });
       }
 
@@ -224,9 +221,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'رقم الهاتف': record.phoneNumber || ''
       }));
 
-      console.log("Excel data prepared:", excelData.length, "rows");
-      console.log("Sample Excel row:", excelData[0]);
-
       // Create worksheet
       const worksheet = XLSX.utils.json_to_sheet(excelData);
       
@@ -239,11 +233,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type: 'buffer' 
       });
 
-      console.log("Excel buffer generated, size:", excelBuffer.length);
-
       // Set response headers for file download
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="تصدير_البيانات.xlsx"');
+      res.setHeader('Content-Disposition', 'attachment; filename="csv_export.xlsx"');
       
       res.send(excelBuffer);
     } catch (error) {
