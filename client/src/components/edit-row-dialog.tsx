@@ -80,8 +80,8 @@ export function EditRowDialog({ row, open, onClose, onSave }: EditRowDialogProps
   const handleSave = () => {
     if (!isValid) {
       toast({
-        title: "Validation Error",
-        description: "Please fix all errors before saving",
+        title: "خطأ في التحقق",
+        description: "يرجى إصلاح جميع الأخطاء قبل الحفظ",
         variant: "destructive",
       });
       return;
@@ -94,8 +94,8 @@ export function EditRowDialog({ row, open, onClose, onSave }: EditRowDialogProps
 
     onSave(updatedData);
     toast({
-      title: "Row Updated",
-      description: "Changes have been saved successfully",
+      title: "تم تحديث الصف",
+      description: "تم حفظ التغييرات بنجاح",
     });
   };
 
@@ -103,12 +103,12 @@ export function EditRowDialog({ row, open, onClose, onSave }: EditRowDialogProps
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md" data-testid="dialog-edit-row">
         <DialogHeader>
-          <DialogTitle>Edit Row {row.rowIndex}</DialogTitle>
+          <DialogTitle>تحرير الصف {row.rowIndex}</DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">الاسم</Label>
             <Input
               id="name"
               value={formData.name}
@@ -122,7 +122,7 @@ export function EditRowDialog({ row, open, onClose, onSave }: EditRowDialogProps
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">البريد الإلكتروني</Label>
             <Input
               id="email"
               type="email"
@@ -137,7 +137,7 @@ export function EditRowDialog({ row, open, onClose, onSave }: EditRowDialogProps
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="timeSpent">Time Spent</Label>
+            <Label htmlFor="timeSpent">الوقت المستغرق</Label>
             <Input
               id="timeSpent"
               type="number"
@@ -152,7 +152,7 @@ export function EditRowDialog({ row, open, onClose, onSave }: EditRowDialogProps
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Phone Number</Label>
+            <Label htmlFor="phoneNumber">رقم الهاتف</Label>
             <Input
               id="phoneNumber"
               value={formData.phoneNumber}
@@ -168,14 +168,14 @@ export function EditRowDialog({ row, open, onClose, onSave }: EditRowDialogProps
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} data-testid="button-cancel">
-            Cancel
+            إلغاء
           </Button>
           <Button 
             onClick={handleSave} 
             disabled={!isValid}
             data-testid="button-save"
           >
-            Save Changes
+            حفظ التغييرات
           </Button>
         </DialogFooter>
       </DialogContent>

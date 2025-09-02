@@ -47,15 +47,15 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
 
   const getStatusBadge = (row: ProcessedRow) => {
     if (row.isValid) {
-      return <Badge className="bg-green-100 text-green-800 hover:bg-green-100" data-testid={`badge-valid-${row.rowIndex}`}>Valid</Badge>;
+      return <Badge className="bg-green-100 text-green-800 hover:bg-green-100" data-testid={`badge-valid-${row.rowIndex}`}>صحيح</Badge>;
     }
     
     // Check if it's a warning (high time spent value)
     if (row.data.timeSpent && parseInt(row.data.timeSpent) > 500) {
-      return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100" data-testid={`badge-warning-${row.rowIndex}`}>Warning</Badge>;
+      return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100" data-testid={`badge-warning-${row.rowIndex}`}>تحذير</Badge>;
     }
     
-    return <Badge variant="destructive" data-testid={`badge-error-${row.rowIndex}`}>Error</Badge>;
+    return <Badge variant="destructive" data-testid={`badge-error-${row.rowIndex}`}>خطأ</Badge>;
   };
 
   const getRowClassName = (row: ProcessedRow) => {
@@ -84,7 +84,7 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
               "border-red-300 text-sm",
               !value && "placeholder:text-red-400"
             )}
-            placeholder={!value ? `Enter ${field}` : undefined}
+            placeholder={!value ? `أدخل ${field === 'name' ? 'الاسم' : field === 'email' ? 'البريد الإلكتروني' : field === 'timeSpent' ? 'الوقت المستغرق' : 'رقم الهاتف'}` : undefined}
             data-testid={`input-error-${field}-${row.rowIndex}`}
           />
           <p className="text-xs text-red-600">
@@ -105,7 +105,7 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-semibold">Data Validation Results</CardTitle>
+          <CardTitle className="text-lg font-semibold">نتائج التحقق من البيانات</CardTitle>
           <div className="flex items-center space-x-2">
             <Button
               variant="outline"
@@ -114,7 +114,7 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
               data-testid="button-filter"
             >
               <Filter className="w-4 h-4 mr-2" />
-              {filter === "all" ? "All" : filter === "valid" ? "Valid" : "Errors"}
+              {filter === "all" ? "الكل" : filter === "valid" ? "صحيح" : "أخطاء"}
             </Button>
           </div>
         </div>
@@ -124,13 +124,13 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16">Row</TableHead>
-                <TableHead className="w-20">Status</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Time Spent</TableHead>
-                <TableHead>Phone Number</TableHead>
-                <TableHead className="w-20">Actions</TableHead>
+                <TableHead className="w-16">الصف</TableHead>
+                <TableHead className="w-20">الحالة</TableHead>
+                <TableHead>الاسم</TableHead>
+                <TableHead>البريد الإلكتروني</TableHead>
+                <TableHead>الوقت المستغرق</TableHead>
+                <TableHead>رقم الهاتف</TableHead>
+                <TableHead className="w-20">الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -179,7 +179,7 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
         {totalPages > 1 && (
           <div className="flex items-center justify-between mt-4">
             <div className="text-sm text-muted-foreground">
-              Showing {startIndex + 1} to {Math.min(startIndex + rowsPerPage, filteredRows.length)} of {filteredRows.length} results
+              عرض {startIndex + 1} إلى {Math.min(startIndex + rowsPerPage, filteredRows.length)} من أصل {filteredRows.length} نتيجة
             </div>
             <div className="flex space-x-2">
               <Button
@@ -189,7 +189,7 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
                 disabled={currentPage === 1}
                 data-testid="button-prev-page"
               >
-                Previous
+                السابق
               </Button>
               <span className="px-3 py-1 text-sm border rounded">
                 {currentPage} of {totalPages}
@@ -201,7 +201,7 @@ export function DataTable({ data, onRowUpdate, onRowDelete }: DataTableProps) {
                 disabled={currentPage === totalPages}
                 data-testid="button-next-page"
               >
-                Next
+                التالي
               </Button>
             </div>
           </div>

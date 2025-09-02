@@ -57,14 +57,14 @@ export function CsvUpload({ onFileProcessed }: CsvUploadProps) {
       onFileProcessed(data);
 
       toast({
-        title: "Upload Successful",
-        description: `Processed ${data.totalRows} rows. ${data.validRows.length} valid, ${data.invalidRows.length} errors.`,
+        title: "تم الرفع بنجاح",
+        description: `تمت معالجة ${data.totalRows} صف. ${data.validRows.length} صحيح، ${data.invalidRows.length} أخطاء.`,
       });
     } catch (error) {
       console.error("Upload error:", error);
       toast({
-        title: "Upload Failed",
-        description: error instanceof Error ? error.message : "Failed to process CSV file",
+        title: "فشل الرفع",
+        description: error instanceof Error ? error.message : "فشل في معالجة ملف CSV",
         variant: "destructive",
       });
     } finally {
@@ -78,8 +78,8 @@ export function CsvUpload({ onFileProcessed }: CsvUploadProps) {
     if (file) {
       if (file.type !== "text/csv" && !file.name.endsWith(".csv")) {
         toast({
-          title: "Invalid File Type",
-          description: "Please upload a CSV file",
+          title: "نوع ملف غير صحيح",
+          description: "يرجى رفع ملف CSV",
           variant: "destructive",
         });
         return;
@@ -87,8 +87,8 @@ export function CsvUpload({ onFileProcessed }: CsvUploadProps) {
 
       if (file.size > 10 * 1024 * 1024) { // 10MB limit
         toast({
-          title: "File Too Large",
-          description: "File size must be less than 10MB",
+          title: "الملف كبير جداً",
+          description: "يجب أن يكون حجم الملف أقل من 10 ميجابايت",
           variant: "destructive",
         });
         return;
@@ -126,8 +126,8 @@ export function CsvUpload({ onFileProcessed }: CsvUploadProps) {
               <div className="animate-pulse">
                 <FileText className="mx-auto h-12 w-12 text-primary" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground">Processing file...</h3>
-              <p className="text-muted-foreground">Please wait while we validate your data</p>
+              <h3 className="text-lg font-semibold text-foreground">جاري معالجة الملف...</h3>
+              <p className="text-muted-foreground">يرجى الانتظار بينما نتحقق من بياناتك</p>
               <div className="max-w-xs mx-auto">
                 <Progress value={uploadProgress} className="h-2" data-testid="progress-upload" />
                 <p className="text-sm text-muted-foreground mt-2">{uploadProgress}%</p>
@@ -137,10 +137,10 @@ export function CsvUpload({ onFileProcessed }: CsvUploadProps) {
             <div className="space-y-4">
               <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="text-lg font-semibold text-foreground">
-                {isDragActive ? "Drop your CSV file here" : "Drop your CSV file here"}
+                {isDragActive ? "يرجى إسقاط ملف CSV هنا" : "اسحب ملف CSV هنا"}
               </h3>
-              <p className="text-muted-foreground">or click to browse files</p>
-              <p className="text-sm text-muted-foreground">Supports files up to 10MB</p>
+              <p className="text-muted-foreground">أو اضغط لتصفح الملفات</p>
+              <p className="text-sm text-muted-foreground">يدعم ملفات حتى 10 ميجابايت</p>
             </div>
           )}
         </div>
@@ -149,7 +149,7 @@ export function CsvUpload({ onFileProcessed }: CsvUploadProps) {
           <div className="mt-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
-              <span>Expected columns: Name, Email, TimeSpent, PhoneNumber</span>
+              <span>الأعمدة المتوقعة: الاسم، البريد الإلكتروني، الوقت المستغرق، رقم الهاتف</span>
             </div>
           </div>
         )}

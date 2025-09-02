@@ -33,8 +33,8 @@ export default function Home() {
   const handleExportToExcel = async () => {
     if (!processedData || processedData.validRows.length === 0) {
       toast({
-        title: "No Data",
-        description: "No valid records to export",
+        title: "لا توجد بيانات",
+        description: "لا توجد سجلات صحيحة للتصدير",
         variant: "destructive",
       });
       return;
@@ -58,14 +58,14 @@ export default function Home() {
       window.URL.revokeObjectURL(url);
 
       toast({
-        title: "Export Successful",
-        description: "Excel file has been downloaded",
+        title: "تم التصدير بنجاح",
+        description: "تم تحميل ملف Excel",
       });
     } catch (error) {
       console.error("Export error:", error);
       toast({
-        title: "Export Failed",
-        description: "Failed to export data to Excel",
+        title: "فشل التصدير",
+        description: "فشل في تصدير البيانات إلى Excel",
         variant: "destructive",
       });
     } finally {
@@ -76,8 +76,8 @@ export default function Home() {
   const handleSaveToDatabase = async () => {
     if (!processedData || processedData.validRows.length === 0) {
       toast({
-        title: "No Data",
-        description: "No valid records to save",
+        title: "لا توجد بيانات",
+        description: "لا توجد سجلات صحيحة للحفظ",
         variant: "destructive",
       });
       return;
@@ -91,14 +91,14 @@ export default function Home() {
       const result = await response.json();
 
       toast({
-        title: "Save Successful",
-        description: `Successfully saved ${result.count} records to database`,
+        title: "تم الحفظ بنجاح",
+        description: `تم حفظ ${result.count} سجل في قاعدة البيانات`,
       });
     } catch (error) {
       console.error("Save error:", error);
       toast({
-        title: "Save Failed",
-        description: "Failed to save records to database",
+        title: "فشل الحفظ",
+        description: "فشل في حفظ السجلات في قاعدة البيانات",
         variant: "destructive",
       });
     } finally {
@@ -109,8 +109,8 @@ export default function Home() {
   const handleClearAll = () => {
     setProcessedData(null);
     toast({
-      title: "Data Cleared",
-      description: "All processed data has been cleared",
+      title: "تم مسح البيانات",
+      description: "تم مسح جميع البيانات المعالجة",
     });
   };
 
@@ -139,13 +139,13 @@ export default function Home() {
         });
 
         toast({
-          title: "Row Updated",
-          description: "Row has been validated and moved to valid data",
+          title: "تم تحديث الصف",
+          description: "تم التحقق من الصف ونقله إلى البيانات الصحيحة",
         });
       } catch (error) {
         toast({
-          title: "Validation Failed",
-          description: "Updated data still contains errors",
+          title: "فشل التحقق",
+          description: "البيانات المحدثة لا تزال تحتوي على أخطاء",
           variant: "destructive",
         });
       }
@@ -166,8 +166,8 @@ export default function Home() {
     });
 
     toast({
-      title: "Row Deleted",
-      description: "Row has been removed from the dataset",
+      title: "تم حذف الصف",
+      description: "تم إزالة الصف من مجموعة البيانات",
     });
   };
 
@@ -180,7 +180,7 @@ export default function Home() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
                 <FileText className="w-8 h-8 text-primary" />
-                <h1 className="text-xl font-bold text-foreground">CSV Processor</h1>
+                <h1 className="text-xl font-bold text-foreground">معالج ملفات CSV</h1>
               </div>
             </div>
           </div>
@@ -190,8 +190,8 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Title Section */}
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-foreground mb-2">Upload & Process CSV Files</h2>
-          <p className="text-muted-foreground text-lg">Validate, clean, and export your data with confidence</p>
+          <h2 className="text-3xl font-bold text-foreground mb-2">رفع ومعالجة ملفات CSV</h2>
+          <p className="text-muted-foreground text-lg">تحقق من بياناتك ونظفها وقم بتصديرها بثقة</p>
         </div>
 
         {/* Upload Section */}
@@ -210,7 +210,7 @@ export default function Home() {
                   </div>
                   <div className="ml-5 w-0 flex-1">
                     <dl>
-                      <dt className="text-sm font-medium text-muted-foreground truncate">Valid Rows</dt>
+                      <dt className="text-sm font-medium text-muted-foreground truncate">الصفوف الصحيحة</dt>
                       <dd className="text-lg font-medium text-foreground" data-testid="text-valid-count">
                         {processedData.validRows.length}
                       </dd>
@@ -228,7 +228,7 @@ export default function Home() {
                   </div>
                   <div className="ml-5 w-0 flex-1">
                     <dl>
-                      <dt className="text-sm font-medium text-muted-foreground truncate">Errors Found</dt>
+                      <dt className="text-sm font-medium text-muted-foreground truncate">الأخطاء الموجودة</dt>
                       <dd className="text-lg font-medium text-foreground" data-testid="text-error-count">
                         {processedData.invalidRows.length}
                       </dd>
@@ -246,7 +246,7 @@ export default function Home() {
                   </div>
                   <div className="ml-5 w-0 flex-1">
                     <dl>
-                      <dt className="text-sm font-medium text-muted-foreground truncate">Total Rows</dt>
+                      <dt className="text-sm font-medium text-muted-foreground truncate">إجمالي الصفوف</dt>
                       <dd className="text-lg font-medium text-foreground" data-testid="text-total-count">
                         {processedData.totalRows}
                       </dd>
@@ -280,7 +280,7 @@ export default function Home() {
               data-testid="button-export-excel"
             >
               <Download className="w-5 h-5 mr-2" />
-              Export to Excel
+              تصدير إلى Excel
             </Button>
             
             <Button
@@ -290,7 +290,7 @@ export default function Home() {
               data-testid="button-save-database"
             >
               <Database className="w-5 h-5 mr-2" />
-              Save to Database
+              حفظ في قاعدة البيانات
             </Button>
 
             <Button
@@ -301,7 +301,7 @@ export default function Home() {
               data-testid="button-clear-all"
             >
               <Trash2 className="w-5 h-5 mr-2" />
-              Clear All
+              مسح الكل
             </Button>
           </div>
         )}
