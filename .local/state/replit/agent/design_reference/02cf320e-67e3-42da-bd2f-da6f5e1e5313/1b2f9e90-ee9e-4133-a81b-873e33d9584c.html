@@ -1,0 +1,579 @@
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Processor - Data Validation & Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/heroicons@2.0.18/24/outline/index.js" type="module"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                    success: "var(--success)",
+                    warning: "var(--warning)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "var(--font-sans)"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 84% 4.9%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --success: hsl(142.1 76.2% 36.3%);
+            --warning: hsl(32.1 94.6% 43.7%);
+            --radius: 0.5rem;
+        }
+        
+        .dark {
+            --background: hsl(222.2 84% 4.9%);
+            --foreground: hsl(210 40% 98%);
+            --card: hsl(222.2 84% 4.9%);
+            --card-foreground: hsl(210 40% 98%);
+            --popover: hsl(222.2 84% 4.9%);
+            --popover-foreground: hsl(210 40% 98%);
+            --primary: hsl(217.2 91.2% 59.8%);
+            --primary-foreground: hsl(222.2 84% 4.9%);
+            --secondary: hsl(217.2 32.6% 17.5%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(217.2 32.6% 17.5%);
+            --muted-foreground: hsl(215 20.2% 65.1%);
+            --accent: hsl(217.2 32.6% 17.5%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 62.8% 30.6%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(217.2 32.6% 17.5%);
+            --input: hsl(217.2 32.6% 17.5%);
+            --ring: hsl(224.3 76.3% 94.1%);
+            --success: hsl(142.1 70.6% 45.3%);
+            --warning: hsl(32.1 94.6% 43.7%);
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--border);
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .file-upload-area:hover,
+        .file-upload-area.dragover {
+            border-color: var(--primary);
+            background-color: var(--accent);
+        }
+
+        .processing-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .data-row:hover {
+            background-color: var(--muted);
+        }
+
+        .error-row {
+            background-color: hsl(0 84.2% 60.2% / 0.1);
+        }
+
+        .success-row {
+            background-color: hsl(142.1 76.2% 36.3% / 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-background font-sans antialiased">
+    <!-- @COMPONENT: Header Navigation -->
+    <header class="border-b border-border bg-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h1 class="text-xl font-bold text-foreground">CSV Processor</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-muted-foreground hover:text-foreground transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </button>
+                    <button class="text-muted-foreground hover:text-foreground transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header Navigation -->
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @COMPONENT: Upload Section -->
+        <div class="mb-8">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-foreground mb-2">Upload & Process CSV Files</h2>
+                <p class="text-muted-foreground text-lg">Validate, clean, and export your data with confidence</p>
+            </div>
+            
+            <!-- File Upload Area -->
+            <div class="bg-card rounded-lg shadow-sm border border-border p-8">
+                <div class="file-upload-area rounded-lg p-12 text-center cursor-pointer transition-all duration-200" data-implementation="Implement drag-and-drop file upload with Papa Parse">
+                    <svg class="mx-auto h-12 w-12 text-muted-foreground mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-foreground mb-2">Drop your CSV file here</h3>
+                    <p class="text-muted-foreground mb-4">or click to browse files</p>
+                    <p class="text-sm text-muted-foreground">Supports files up to 10MB</p>
+                    <input type="file" accept=".csv" class="hidden" data-mock="true">
+                </div>
+                
+                <!-- Upload Progress (Hidden by default) -->
+                <div class="mt-6 hidden" data-mock="true" data-implementation="Show during file processing">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-foreground">Processing file...</span>
+                        <span class="text-sm text-muted-foreground">75%</span>
+                    </div>
+                    <div class="w-full bg-secondary rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full processing-animation" style="width: 75%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Upload Section -->
+
+        <!-- @COMPONENT: File Status & Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8" data-implementation="Show after file upload">
+            <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-muted-foreground truncate">Valid Rows</dt>
+                            <dd class="text-lg font-medium text-foreground" data-bind="validRowsCount">247</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-destructive" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-muted-foreground truncate">Errors Found</dt>
+                            <dd class="text-lg font-medium text-foreground" data-bind="errorRowsCount">23</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-muted-foreground truncate">Total Rows</dt>
+                            <dd class="text-lg font-medium text-foreground" data-bind="totalRowsCount">270</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: File Status & Actions -->
+
+        <!-- @COMPONENT: Data Validation Results -->
+        <div class="bg-card rounded-lg shadow-sm border border-border overflow-hidden mb-8" data-implementation="Display processed CSV data">
+            <div class="px-6 py-4 border-b border-border bg-muted">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-foreground">Data Validation Results</h3>
+                    <div class="flex items-center space-x-2">
+                        <button class="inline-flex items-center px-3 py-1.5 border border-border text-sm font-medium rounded-md text-foreground bg-background hover:bg-accent transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.207A1 1 0 013 6.5V4z"></path>
+                            </svg>
+                            Filter
+                        </button>
+                        <button class="inline-flex items-center px-3 py-1.5 border border-border text-sm font-medium rounded-md text-foreground bg-background hover:bg-accent transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Export Valid
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-border">
+                    <thead class="bg-muted">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Row</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Time Spent</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Phone Number</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-card divide-y divide-border">
+                        <!-- @MAP: dataRows.map((row, index) => ( -->
+                        <!-- Valid Row -->
+                        <tr class="data-row success-row" data-mock="true">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">1</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-success text-primary-foreground">Valid</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">أحمد محمد</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">ahmed.mohamed@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">45</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">+966501234567</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-primary hover:text-primary/80 transition-colors">Edit</button>
+                            </td>
+                        </tr>
+
+                        <!-- Error Row -->
+                        <tr class="data-row error-row" data-mock="true">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">2</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-destructive text-destructive-foreground">Error</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-foreground">
+                                    <input type="text" value="" placeholder="Enter name" class="border border-destructive rounded px-2 py-1 text-sm w-full" data-mock="true">
+                                    <p class="text-xs text-destructive mt-1">Name is required</p>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-foreground">
+                                    <input type="email" value="invalid-email" class="border border-destructive rounded px-2 py-1 text-sm w-full" data-mock="true">
+                                    <p class="text-xs text-destructive mt-1">Invalid email format</p>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">abc</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">+966501234567</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-success hover:text-success/80 transition-colors mr-2" data-implementation="Save corrected data">Save</button>
+                                <button class="text-destructive hover:text-destructive/80 transition-colors" data-implementation="Delete invalid row">Delete</button>
+                            </td>
+                        </tr>
+
+                        <!-- Valid Row -->
+                        <tr class="data-row success-row" data-mock="true">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">3</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-success text-primary-foreground">Valid</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">فاطمة الزهراء</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">fatima.zahra@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">32</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">+966509876543</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-primary hover:text-primary/80 transition-colors">Edit</button>
+                            </td>
+                        </tr>
+
+                        <!-- Warning Row -->
+                        <tr class="data-row" style="background-color: hsl(32.1 94.6% 43.7% / 0.1);" data-mock="true">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">4</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-warning text-primary-foreground">Warning</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">محمد علي</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">mohammed.ali@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-foreground">
+                                    <input type="number" value="1000" class="border border-warning rounded px-2 py-1 text-sm w-20" data-mock="true">
+                                    <p class="text-xs" style="color: var(--warning);" data-mock="true">Unusually high value</p>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-foreground">+966512345678</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-primary hover:text-primary/80 transition-colors">Edit</button>
+                            </td>
+                        </tr>
+                        <!-- @END_MAP )) -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="bg-muted px-6 py-3 flex items-center justify-between border-t border-border">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    <button class="relative inline-flex items-center px-4 py-2 border border-border text-sm font-medium rounded-md text-muted-foreground bg-background hover:bg-accent">Previous</button>
+                    <button class="ml-3 relative inline-flex items-center px-4 py-2 border border-border text-sm font-medium rounded-md text-muted-foreground bg-background hover:bg-accent">Next</button>
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-muted-foreground">
+                            Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium">270</span> results
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <button class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-border bg-background text-sm font-medium text-muted-foreground hover:bg-accent">
+                                <span class="sr-only">Previous</span>
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                            <button class="relative inline-flex items-center px-4 py-2 border border-border bg-primary text-sm font-medium text-primary-foreground">1</button>
+                            <button class="relative inline-flex items-center px-4 py-2 border border-border bg-background text-sm font-medium text-muted-foreground hover:bg-accent">2</button>
+                            <button class="relative inline-flex items-center px-4 py-2 border border-border bg-background text-sm font-medium text-muted-foreground hover:bg-accent">3</button>
+                            <button class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-border bg-background text-sm font-medium text-muted-foreground hover:bg-accent">
+                                <span class="sr-only">Next</span>
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Data Validation Results -->
+
+        <!-- @COMPONENT: Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button class="inline-flex items-center justify-center px-6 py-3 border border-border text-base font-medium rounded-lg text-foreground bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200" data-implementation="Export to Excel using XLSX library">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Export to Excel
+            </button>
+            
+            <button class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200" data-implementation="Save valid data to PostgreSQL database">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path>
+                </svg>
+                Save to Database
+            </button>
+
+            <button class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-destructive-foreground bg-destructive hover:bg-destructive/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200" data-implementation="Clear all data and reset form">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Clear All
+            </button>
+        </div>
+        <!-- @END_COMPONENT: Action Buttons -->
+
+        <!-- @COMPONENT: Database Configuration Modal (Hidden by default) -->
+        <div class="fixed inset-0 bg-background/50 backdrop-blur-sm z-50 hidden" data-implementation="Show when save to database is clicked">
+            <div class="fixed inset-0 flex items-center justify-center p-4">
+                <div class="bg-card rounded-lg shadow-xl border border-border max-w-md w-full slide-in">
+                    <div class="px-6 py-4 border-b border-border">
+                        <h3 class="text-lg font-semibold text-foreground">Database Configuration</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Database Type</label>
+                            <select class="w-full border border-input rounded-md px-3 py-2 text-sm bg-background">
+                                <option>PostgreSQL</option>
+                                <option>MySQL</option>
+                                <option>Firebase</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Connection String</label>
+                            <input type="text" placeholder="postgresql://user:password@localhost:5432/dbname" class="w-full border border-input rounded-md px-3 py-2 text-sm bg-background" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-foreground mb-2">Table Name</label>
+                            <input type="text" placeholder="csv_data" class="w-full border border-input rounded-md px-3 py-2 text-sm bg-background" data-mock="true">
+                        </div>
+                    </div>
+                    <div class="px-6 py-4 border-t border-border flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-sm font-medium text-foreground bg-background border border-border rounded-md hover:bg-accent transition-colors">Cancel</button>
+                        <button class="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-md hover:bg-primary/90 transition-colors" data-implementation="Test connection and save data">Save Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Database Configuration Modal -->
+    </main>
+
+    <!-- @COMPONENT: Toast Notifications (Hidden by default) -->
+    <div class="fixed bottom-4 right-4 space-y-2 z-50" data-implementation="Show success/error notifications">
+        <!-- Success Toast -->
+        <div class="bg-success text-primary-foreground px-4 py-3 rounded-md shadow-lg slide-in hidden" data-mock="true">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>Data saved successfully!</span>
+            </div>
+        </div>
+        
+        <!-- Error Toast -->
+        <div class="bg-destructive text-destructive-foreground px-4 py-3 rounded-md shadow-lg slide-in hidden" data-mock="true">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                <span>Error saving data. Please check your configuration.</span>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Toast Notifications -->
+
+    <script>
+        (function() {
+            // TODO: Implement CSV file upload functionality using Papa Parse
+            // TODO: Implement data validation logic for Name, Email, TimeSpent, PhoneNumber
+            // TODO: Implement inline editing for error correction
+            // TODO: Implement database connectivity for PostgreSQL/MySQL/Firebase
+            // TODO: Implement Excel export using XLSX library
+            // TODO: Implement drag-and-drop file upload with visual feedback
+            // TODO: Implement real-time validation status updates
+            // TODO: Implement pagination for large datasets
+            // TODO: Implement filtering and sorting capabilities
+            
+            // Basic interaction handlers for demonstration
+            const fileUploadArea = document.querySelector('.file-upload-area');
+            const fileInput = document.querySelector('input[type="file"]');
+            
+            // File upload click handler
+            if (fileUploadArea && fileInput) {
+                fileUploadArea.addEventListener('click', () => {
+                    fileInput.click();
+                });
+                
+                // Drag and drop handlers
+                fileUploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    fileUploadArea.classList.add('dragover');
+                });
+                
+                fileUploadArea.addEventListener('dragleave', () => {
+                    fileUploadArea.classList.remove('dragover');
+                });
+                
+                fileUploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    fileUploadArea.classList.remove('dragover');
+                    // TODO: Handle dropped files here
+                });
+            }
+            
+            // Modal handlers
+            const modal = document.querySelector('.fixed.inset-0.bg-background\\/50');
+            const saveToDbBtn = document.querySelector('button:nth-child(2)'); // Save to Database button
+            
+            if (saveToDbBtn && modal) {
+                saveToDbBtn.addEventListener('click', () => {
+                    modal.classList.remove('hidden');
+                });
+                
+                // Close modal when clicking outside
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            }
+            
+            // Toast notification example
+            function showToast(type, message) {
+                // TODO: Implement toast notification system
+                console.log(`${type}: ${message}`);
+            }
+            
+            // Initialize tooltips and other UI enhancements
+            console.log('CSV Processor interface initialized');
+        })();
+    </script>
+</body>
+</html>
